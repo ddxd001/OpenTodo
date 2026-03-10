@@ -27,11 +27,16 @@ fn save_todos(app: tauri::AppHandle, todos: String) -> Result<(), String> {
     fs::write(&path, todos).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn exit_app() {
+    std::process::exit(0);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
-        .invoke_handler(tauri::generate_handler![load_todos, save_todos])
+        .invoke_handler(tauri::generate_handler![load_todos, save_todos, exit_app])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

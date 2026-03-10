@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import type { TrayIconEvent } from "@tauri-apps/api/tray";
 
 /** 在 Tauri 环境下创建系统托盘：显示主窗口、退出 */
 export function useTray() {
@@ -10,7 +11,8 @@ export function useTray() {
         const { getCurrentWindow } = await import("@tauri-apps/api/window");
         const { TrayIcon } = await import("@tauri-apps/api/tray");
         const { Menu } = await import("@tauri-apps/api/menu");
-        const { getApp, defaultWindowIcon } = await import("@tauri-apps/api/app");
+        const { defaultWindowIcon } = await import("@tauri-apps/api/app");
+        const { invoke } = await import("@tauri-apps/api/core");
 
         const win = getCurrentWindow();
 
@@ -28,19 +30,20 @@ export function useTray() {
               id: "quit",
               text: "退出",
               action: () => {
-                getApp().exit(0);
+                void invoke("exit_app");
               },
             },
           ],
         });
 
+        const icon = await defaultWindowIcon();
         await TrayIcon.new({
-          icon: await defaultWindowIcon(),
+          icon: icon ?? undefined,
           menu,
           menuOnLeftClick: false,
           tooltip: "OpenTodo",
-          action: (event: { type: string; button: string }) => {
-            if (event.type === "Click" && event.button === "Left") {
+          action: (event: TrayIconEvent) => {
+            if (event.type === "Click" && "button" in event && event.button === "Left") {
               win.show();
               win.setFocus();
             }
